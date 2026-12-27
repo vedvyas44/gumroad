@@ -130,7 +130,7 @@ See [Parallel local development lanes](docs/local-dev-parallel-lanes.md) to run 
 - Use factories for test data instead of creating objects directly
 - Tests must fail when the fix is reverted. If the test passes without the application code change, it is invalid.
 - Scope VCR cassettes to specific test files. Sharing cassettes across tests causes collisions where tests read incorrect cached responses.
-- When your code change causes a spec to follow a new HTTP code path (e.g., removing a guard clause, adding a new API call), run the spec locally to regenerate VCR cassettes. Do not stub external APIs to work around missing cassettes. See [VCR Cassettes](#vcr-cassettes) in docs/testing.md.
+- When your code change causes a spec to follow a new HTTP code path (e.g., removing a guard clause, adding a new API call), run the spec locally to regenerate VCR cassettes. Do not stub external APIs to work around missing cassettes. See [VCR Cassettes](docs/testing.md#vcr-cassettes) in docs/testing.md.
 - Don't start Rspec test names with "should". See https://www.betterspecs.org/#should
 - If a spec moves real money out of the shared Stripe **test** account (a live `Stripe::Transfer`, a real payout), tag it `spend_stripe_balance: true`. That is what tells `StripeBalanceEnforcer` to top the account up before the example runs. Without the tag the spec fails with `balance_insufficient` once the account drains, and `spec/config/stripe_balance_enforcer_gate_spec.rb` will name your file. Prefer VCR or a stub — only reach for the tag when the spec genuinely has to transfer.
 - Use `@example.com` for emails in tests
