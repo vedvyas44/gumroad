@@ -88,7 +88,7 @@ const FileUtils = {
 const isAlphanumeric = (text: string) => /^[a-zA-Z0-9]+$/u.test(text);
 
 export const FILE_TYPE_EXTENSIONS_MAP = {
-  image: ["JPG", "JPEG", "PNG", "GIF", "SVG"],
+  image: ["JPG", "JPEG", "PNG", "GIF", "SVG", "WEBP"],
   audio: ["MP3", "WAV", "FLAC", "WMA", "AAC", "M4A"],
   video: ["MP4", "MOV", "WMV", "AVI", "MKV", "WEBM", "FLV"],
   document: ["PDF", "EPUB", "MOBI"],
