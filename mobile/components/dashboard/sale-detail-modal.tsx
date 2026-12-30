@@ -50,8 +50,17 @@ type SaleAction = ReturnType<typeof useSaleAction>;
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
-const formatDiscount = (discount: NonNullable<CustomerDetail["discount"]>, currencySymbol: string) =>
-  discount.type === "fixed" ? `${currencySymbol}${(discount.cents / 100).toFixed(2)}` : `${discount.percents}%`;
+// Mirrors the single_unit currencies in config/currencies.json, whose amounts have no cents.
+const SINGLE_UNIT_CURRENCIES = ["jpy", "vnd"];
+
+const formatAmount = (cents: number, currencyType: string, currencySymbol: string) =>
+  `${currencySymbol}${SINGLE_UNIT_CURRENCIES.includes(currencyType) ? cents : (cents / 100).toFixed(2)}`;
+
+const formatDiscount = (
+  discount: NonNullable<CustomerDetail["discount"]>,
+  currencyType: string,
+  currencySymbol: string,
+) => (discount.type === "fixed" ? formatAmount(discount.cents, currencyType, currencySymbol) : `${discount.percents}%`);
 
 type PromptConfig = {
   title: string;
@@ -293,7 +302,10 @@ const OrderCard = ({
       <InfoRow label="Order number" value={customer?.physical?.order_number ?? String(sale.order_id)} />
       {!!sale.formatted_total_price && <InfoRow label="Price" value={sale.formatted_total_price} />}
       {!!customer?.price.tip_cents && (
-        <InfoRow label="Tip" value={`${sale.currency_symbol}${(customer.price.tip_cents / 100).toFixed(2)}`} />
+        <InfoRow
+          label="Tip"
+          value={formatAmount(customer.price.tip_cents, customer.price.currency_type, sale.currency_symbol)}
+        />
       )}
       {customer?.is_multiseat_license ? (
         <InfoRow label="Seats" value={String(sale.quantity)} onPress={editSeats} />
@@ -330,7 +342,7 @@ const OrderCard = ({
       {!!customer?.discount && (
         <InfoRow
           label="Discount"
-          value={`${customer.discount.code} (${formatDiscount(customer.discount, sale.currency_symbol)} off)`}
+          value={`${customer.discount.code} (${formatDiscount(customer.discount, customer.price.currency_type, sale.currency_symbol)} off)`}
         />
       )}
       {!!customer?.upsell && <InfoRow label="Upsell" value={customer.upsell} />}

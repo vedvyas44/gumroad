@@ -182,4 +182,25 @@ describe("SaleDetailModal", () => {
     fireEvent.press(screen.getByText("Disable license"));
     expect(alertSpy).toHaveBeenCalledWith("Disable license", expect.any(String), expect.any(Array));
   });
+
+  it.each([
+    { currency: "usd", symbol: "$", tip: "$5.00", discount: "SAVE ($5.00 off)" },
+    { currency: "jpy", symbol: "¥", tip: "¥500", discount: "SAVE (¥500 off)" },
+    { currency: "vnd", symbol: "₫", tip: "₫500", discount: "SAVE (₫500 off)" },
+  ])("shows the tip and fixed discount in $currency", ({ currency, symbol, tip, discount }) => {
+    const customer = makeCustomer();
+    mockSaleData = {
+      purchase: { ...makeSale(), currency_symbol: symbol },
+      customer: {
+        ...customer,
+        price: { ...customer.price, currency_type: currency, tip_cents: 500 },
+        discount: { type: "fixed", cents: 500, code: "SAVE" },
+      },
+      product_purchases: [],
+    };
+    renderWithQueryClient(<SaleDetailModal saleId="purchase-1" onClose={jest.fn()} />);
+
+    expect(screen.getByText(tip)).toBeTruthy();
+    expect(screen.getByText(discount)).toBeTruthy();
+  });
 });
