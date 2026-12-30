@@ -85,6 +85,12 @@ describe("RefundForm", () => {
     expect(screen.getByText("Issue partial refund")).toBeTruthy();
   });
 
+  it("offers a partial refund when the refundable amount has a thousands separator", () => {
+    renderWithProviders(makeSale({ amount_refundable_in_currency: "1,200" }));
+    fireEvent.changeText(screen.getByPlaceholderText("1,200"), "500");
+    expect(screen.getByText("Issue partial refund")).toBeTruthy();
+  });
+
   it("shows refund fee notice only when not previously shown", () => {
     const { unmount } = renderWithProviders(makeSale({ refund_fee_notice_shown: true }));
     expect(screen.queryByText(/payment processor fees/)).toBeNull();
