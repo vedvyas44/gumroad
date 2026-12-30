@@ -26,7 +26,7 @@ export const RefundForm = ({ sale, onRefundSuccess }: { sale: SaleDetail; onRefu
   const [refundSuccess, setRefundSuccess] = useState(false);
   const [isPartialRefund, setIsPartialRefund] = useState(false);
 
-  const amountRefundable = parseFloat(sale.amount_refundable_in_currency) || 0;
+  const amountRefundable = parseFloat(sale.amount_refundable_in_currency.replaceAll(",", "")) || 0;
   const inputAmount = parseFloat(refundAmountInput) || 0;
   const isPartialAmount = refundAmountInput !== "" && inputAmount < amountRefundable;
 
